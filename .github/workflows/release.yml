@@ -1,15 +1,27 @@
 name: Release
 
-# 仅推送版本 tag（如 v1.2.3）时构建所有平台，并统一发布到该 tag 的 Release。
+# 推送版本 tag（如 v1.2.3）自动构建发布，或在 Actions 页面手动运行并指定版本。
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "指定发布版本号（例如 1.2.3 或 v1.2.3；留空则自动读取当前 package.json 版本）"
+        required: false
+        default: ""
+        type: string
+      prerelease:
+        description: "是否标记为预发布（Prerelease）"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.event_name == 'workflow_dispatch' && format('manual-{0}', inputs.version || github.run_id) || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -31,12 +43,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 版本号对齐 tag
+      - name: 版本号对齐（Tag 或手动输入）
         id: ver
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          RAW="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          RAW="$(echo "$RAW" | xargs)"
+          V="${RAW#v}"
+          if [ -z "$V" ]; then
+            V="$(node -e "console.log(require('./package.json').version)")"
+          fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
           node -e "const fs=require('fs');for(const p of ['src-tauri/tauri.conf.json','package.json']){const j=JSON.parse(fs.readFileSync(p));j.version=process.argv[1];fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')}" "$V"
 
       - uses: pnpm/action-setup@v4
@@ -96,12 +116,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 版本号对齐 tag
+      - name: 版本号对齐（Tag 或手动输入）
         id: ver
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          RAW="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          RAW="$(echo "$RAW" | xargs)"
+          V="${RAW#v}"
+          if [ -z "$V" ]; then
+            V="$(node -e "console.log(require('./package.json').version)")"
+          fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
           node -e "const fs=require('fs');for(const p of ['src-tauri/tauri.conf.json','package.json']){const j=JSON.parse(fs.readFileSync(p));j.version=process.argv[1];fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')}" "$V"
 
       - uses: pnpm/action-setup@v4
@@ -205,12 +233,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 对齐版本号
+      - name: 对齐版本号（Tag 或手动输入）
         id: ver
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          RAW="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          RAW="$(echo "$RAW" | xargs)"
+          V="${RAW#v}"
+          if [ -z "$V" ]; then
+            V="$(node -e "console.log(require('./package.json').version)")"
+          fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
           node -e "const fs=require('fs');for(const p of ['src-tauri/tauri.conf.json','package.json']){const j=JSON.parse(fs.readFileSync(p));j.version=process.argv[1];fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')}" "$V"
 
       - uses: pnpm/action-setup@v4
@@ -265,12 +301,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 对齐版本号
+      - name: 对齐版本号（Tag 或手动输入）
         id: ver
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          RAW="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          RAW="$(echo "$RAW" | xargs)"
+          V="${RAW#v}"
+          if [ -z "$V" ]; then
+            V="$(node -e "console.log(require('./package.json').version)")"
+          fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
           node -e "const fs=require('fs');for(const p of ['src-tauri/tauri.conf.json','package.json']){const j=JSON.parse(fs.readFileSync(p));j.version=process.argv[1];fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')}" "$V"
 
       - uses: pnpm/action-setup@v4
@@ -333,12 +377,20 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 版本号对齐 tag
+      - name: 版本号对齐（Tag 或手动输入）
         id: ver
         shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          V="${GITHUB_REF_NAME#v}"
+          RAW="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          RAW="$(echo "$RAW" | xargs)"
+          V="${RAW#v}"
+          if [ -z "$V" ]; then
+            V="$(node -e "console.log(require('./package.json').version)")"
+          fi
           echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
           node -e "const fs=require('fs');for(const p of ['src-tauri/tauri.conf.json','package.json']){const j=JSON.parse(fs.readFileSync(p));j.version=process.argv[1];fs.writeFileSync(p,JSON.stringify(j,null,2)+'\n')}" "$V"
 
       - name: 安装系统依赖 (Tauri 2 / WebKit2GTK-4.1)
@@ -387,11 +439,27 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [windows, android, macos, ios, linux]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
+      - name: 确定发布 Tag 与版本
+        id: rel_ver
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          RAW="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          RAW="$(echo "$RAW" | xargs)"
+          V="${RAW#v}"
+          if [ -z "$V" ]; then
+            V="$(node -e "console.log(require('./package.json').version)")"
+          fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "tag=v$V" >> "$GITHUB_OUTPUT"
+
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
@@ -402,8 +470,9 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: HGhub ${{ github.ref_name }}
+          tag_name: ${{ steps.rel_ver.outputs.tag }}
+          name: HGhub ${{ steps.rel_ver.outputs.tag }}
+          prerelease: ${{ inputs.prerelease || false }}
           body: |
             ## 初期版本说明
             HGhub 目前处于初期开发阶段，功能和插件接口仍在完善，使用过程中可能遇到问题，欢迎反馈。
